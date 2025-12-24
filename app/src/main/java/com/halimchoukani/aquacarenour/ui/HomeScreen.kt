@@ -10,54 +10,77 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun HomeScreen(viewModel: WaterViewModel) {
     val todayTotal by viewModel.todayTotal.collectAsState()
     val progress = if (viewModel.dailyGoal > 0) (todayTotal.toFloat() / viewModel.dailyGoal).coerceAtMost(1f) else 0f
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically)
+    ) {
+        Text(
+            text = "Today's Intake",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        // Circular Progress with Numbers inside
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(250.dp)
         ) {
-            Text(
-                text = "Today's Intake",
-                style = MaterialTheme.typography.headlineMedium
+            CircularProgressIndicator(
+                progress = { 1f },
+                modifier = Modifier.fillMaxSize(),
+                color = Color(0xFFBBDEFB),
+                strokeWidth = 12.dp,
+                strokeCap = StrokeCap.Round
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "${todayTotal}ml / ${viewModel.dailyGoal}ml",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-
-            LinearProgressIndicator(
+            CircularProgressIndicator(
                 progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .height(16.dp),
+                modifier = Modifier.fillMaxSize(),
                 color = Color(0xFF2196F3),
-                trackColor = Color(0xFFBBDEFB),
+                strokeWidth = 12.dp,
+                strokeCap = StrokeCap.Round
             )
-            Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
-                onClick = { viewModel.addWater(250) },
-                modifier = Modifier.size(120.dp),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Text("250ml")
-                }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "${todayTotal}",
+                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 48.sp),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "/ ${viewModel.dailyGoal} ml",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.outline
+                )
+                Text(
+                    text = "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+        }
+
+        Button(
+            onClick = { viewModel.addWater(250) },
+            modifier = Modifier.size(120.dp),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Text("250ml")
             }
         }
     }
