@@ -1,0 +1,21 @@
+package com.halimchoukani.aquacarenour.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface WaterLogDao {
+    @Insert
+    suspend fun insert(waterLog: WaterLog)
+
+    @Query("SELECT * FROM water_logs ORDER BY timestamp DESC")
+    fun getAllLogs(): Flow<List<WaterLog>>
+
+    @Query("SELECT SUM(amountMl) FROM water_logs WHERE timestamp >= :startOfDay")
+    fun getTodayTotal(startOfDay: Long): Flow<Int?>
+
+    @Query("DELETE FROM water_logs")
+    suspend fun deleteAll()
+}
